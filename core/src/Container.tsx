@@ -3,6 +3,7 @@ import { NestedClose } from './comps/NestedClose';
 import { NestedOpen } from './comps/NestedOpen';
 import { KeyValues } from './comps/KeyValues';
 import { useIdCompat } from './comps/useIdCompat';
+import { useStore } from './store';
 import { useShowToolsDispatch } from './store/ShowTools';
 import { Ancestors } from './utils/circular';
 
@@ -32,6 +33,8 @@ export const Container = forwardRef(<T extends object>(props: ContainerProps<T>,
   const dispatch = useShowToolsDispatch();
   const ancestors = useContext(Ancestors);
   const subkeyid = useIdCompat();
+  const hidden = useStore().hideRoot && !keys?.length;
+  const nodeProps = { expandKey: subkeyid, value, level: hidden ? 0 : level, keys, parentValue, keyName };
   const defaultClassNames = [className, 'w-rjv-inner'].filter(Boolean).join(' ');
   const reset: React.HTMLAttributes<HTMLDivElement> = {
     onMouseEnter: (evn) => {
@@ -45,33 +48,11 @@ export const Container = forwardRef(<T extends object>(props: ContainerProps<T>,
   };
   return (
     <div className={defaultClassNames} ref={ref} {...elmProps} {...reset}>
-      <NestedOpen
-        expandKey={subkeyid}
-        value={value}
-        level={level}
-        keys={keys}
-        parentValue={parentValue}
-        keyName={keyName}
-        initialValue={initialValue}
-      />
+      {!hidden && <NestedOpen {...nodeProps} initialValue={initialValue} />}
       <Ancestors.Provider value={[...ancestors, initialValue ?? value]}>
-        <KeyValues
-          expandKey={subkeyid}
-          value={value}
-          level={level}
-          keys={keys}
-          parentValue={parentValue}
-          keyName={keyName}
-        />
+        <KeyValues {...nodeProps} />
       </Ancestors.Provider>
-      <NestedClose
-        expandKey={subkeyid}
-        value={value}
-        level={level}
-        keys={keys}
-        parentValue={parentValue}
-        keyName={keyName}
-      />
+      {!hidden && <NestedClose {...nodeProps} />}
     </div>
   );
 });

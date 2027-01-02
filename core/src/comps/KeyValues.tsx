@@ -22,22 +22,25 @@ export const KeyValues = <T extends object>(props: KeyValuesProps<T>) => {
   const { keyName, value, expandKey = '', level, keys = [], parentValue } = props;
   const expands = useExpandsStore();
   const { objectSortKeys, indentWidth, collapsed, shouldExpandNodeInitially } = useStore();
-  const defaultExpanded =
-    typeof collapsed === 'boolean' ? collapsed : typeof collapsed === 'number' ? level > collapsed : false;
-  const isExpanded = expands[expandKey] ?? (shouldExpandNodeInitially ? false : defaultExpanded);
-  const shouldExpand =
-    shouldExpandNodeInitially && shouldExpandNodeInitially(!isExpanded, { value, keys, level, keyName, parentValue });
-  if (shouldExpandNodeInitially && collapsed === false) {
-    if (expands[expandKey] === undefined && !shouldExpand) {
+  // A hidden root has no toggle. Always show its entries, starting at level 1.
+  if (level > 0) {
+    const defaultExpanded =
+      typeof collapsed === 'boolean' ? collapsed : typeof collapsed === 'number' ? level > collapsed : false;
+    const isExpanded = expands[expandKey] ?? (shouldExpandNodeInitially ? false : defaultExpanded);
+    const shouldExpand =
+      shouldExpandNodeInitially && shouldExpandNodeInitially(!isExpanded, { value, keys, level, keyName, parentValue });
+    if (shouldExpandNodeInitially && collapsed === false) {
+      if (expands[expandKey] === undefined && !shouldExpand) {
+        return null;
+      }
+    } else {
+      if (expands[expandKey] === undefined && shouldExpand) {
+        return null;
+      }
+    }
+    if (isExpanded) {
       return null;
     }
-  } else {
-    if (expands[expandKey] === undefined && shouldExpand) {
-      return null;
-    }
-  }
-  if (isExpanded) {
-    return null;
   }
   const isMyArray = Array.isArray(value);
   // object
@@ -59,7 +62,7 @@ export const KeyValues = <T extends object>(props: KeyValuesProps<T>) => {
     marginLeft: 6,
   };
   return (
-    <div className="w-rjv-wrap" style={style}>
+    <div className="w-rjv-wrap" style={level === 0 ? undefined : style}>
       {entries.map(([key, val]) => {
         return (
           <KeyValuesItem parentValue={value} keyName={key} keys={[...keys, key]} value={val} key={key} level={level} />
@@ -74,10 +77,11 @@ KeyValues.displayName = 'JVR.KeyValues';
 interface KayNameProps<T extends object> extends Omit<KeyValuesProps<T>, 'level'> {}
 export const KayName = <T extends object>(props: KayNameProps<T>) => {
   const { keyName, parentValue, keys, value } = props;
-  const { highlightUpdates } = useStore();
+  const { highlightUpdates, hideRoot } = useStore();
   const isNumber = typeof keyName === 'number';
   const highlightContainer = useRef<HTMLSpanElement>(null);
   useHighlight({ value, highlightUpdates, highlightContainer });
+  if (hideRoot && isNumber && keys?.length === 1) return null;
   const compProps = { keyName, value, keys, parentValue };
   return (
     <Fragment>

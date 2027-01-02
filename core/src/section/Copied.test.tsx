@@ -66,6 +66,18 @@ it('render <JsonView />, copy String test case', async () => {
   jest.restoreAllMocks();
 });
 
+it('copies a visible item with its full path when the root is hidden', async () => {
+  userEvent.setup();
+  const value = [{ name: 'first' }, { name: 'second' }];
+  const beforeCopy = jest.fn((text: string) => text);
+  const { container } = render(<JsonView value={value} hideRoot collapsed beforeCopy={beforeCopy} />);
+  fireEvent.mouseEnter(container.querySelectorAll('.w-rjv-arrow')[1]);
+  fireEvent.click(container.querySelector('.w-rjv-copied')!);
+  const text = JSON.stringify(value[1], null, 2);
+  expect(beforeCopy).toHaveBeenCalledWith(text, 1, value[1], value, expect.any(String), [1]);
+  expect(await navigator.clipboard.readText()).toBe(text);
+});
+
 it('render <JsonView />, copy Number test case', async () => {
   const user = userEvent.setup();
 

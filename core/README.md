@@ -772,6 +772,22 @@ export default function Demo() {
 }
 ```
 
+## Hide the Root
+
+Use `hideRoot` to show each record in an array as a separate, expandable item. The outer brackets, count, and array indexes are hidden. Object keys and nested array indexes stay visible. Callbacks still receive the original key paths.
+
+The first visible objects and arrays start at level 1 for `collapsed` and `shouldExpandNodeInitially`. The hidden root itself never collapses.
+
+```tsx mdx:preview
+import React from 'react';
+import JsonView from '@uiw/react-json-view';
+
+export default function Demo() {
+  const records = [{ name: 'Ada', id: 1 }, { name: 'Grace', id: 2 }];
+  return <JsonView value={records} hideRoot collapsed displayDataTypes={false} />;
+}
+```
+
 ## Control Collapse/Expand State
 
 Controls the initial expand/collapse state of JSON nodes. Demonstrates both the `collapsed` prop and `shouldExpandNodeInitially` callback. The default value of `collapsed` is `false`. If both `collapsed` and `shouldExpandNodeInitially` are set, `collapsed` takes precedence; `shouldExpandNodeInitially` only takes effect when `collapsed` is `false`.
@@ -936,6 +952,8 @@ export interface JsonViewProps<T extends object> extends React.DetailedHTMLProps
   value?: T;
   /** Define the root node name. @default undefined */
   keyName?: string | number;
+  /** Show the root's entries directly, without the outer node or its array indexes. @default false */
+  hideRoot?: boolean;
   /** Whether sort keys through `String.prototype.localeCompare()` @default false */
   objectSortKeys?: boolean | ((keyA: string, keyB: string, valueA: T, valueB: T) => number);
   /** Set the indent-width for nested objects @default 15 */

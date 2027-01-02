@@ -116,6 +116,52 @@ it('renders root-level Set and Map values like nested ones', () => {
   expect(container.textContent).toContain('1 item');
 });
 
+it('hides the outer array and its indexes while keeping each item expandable', () => {
+  const value = [{ first: 1 }, { second: 2 }];
+  const onExpand = jest.fn();
+  const { container } = render(<JsonView value={value} keyName="root" hideRoot collapsed onExpand={onExpand} />);
+  expect(container.textContent).toBe('{...}1 item{...}1 item');
+  const arrows = container.querySelectorAll('.w-rjv-arrow');
+  expect(arrows).toHaveLength(2);
+  fireEvent.click(arrows[1]);
+  expect(screen.queryByText('first')).toBeNull();
+  expect(screen.getByText('second')).toBeTruthy();
+  expect(onExpand).toHaveBeenCalledWith(expect.objectContaining({ expand: true, keyName: 1, value: value[1] }));
+});
+
+it('counts depth from visible nodes and keeps object keys and nested array indexes', () => {
+  const value = { list: [{ deep: 'text' }] };
+  const { container } = render(<JsonView value={value} hideRoot collapsed={1} />);
+  expect(Array.from(container.querySelectorAll('.w-rjv-object-key'), (key) => key.textContent)).toEqual(['list', '0']);
+  expect(screen.queryByText('deep')).toBeNull();
+});
+
+it('shows the entries of a previously collapsed root when hideRoot changes', () => {
+  const value = { name: 'Ada' };
+  const { container, rerender } = render(<JsonView value={value} keyName="root" />);
+  fireEvent.click(screen.getByText('root'));
+  expect(screen.queryByText('Ada')).toBeNull();
+  rerender(<JsonView value={value} keyName="root" hideRoot />);
+  expect(container.querySelector<HTMLElement>('.w-rjv-wrap')!.style.paddingLeft).toBe('');
+  expect(screen.queryByText('root')).toBeNull();
+  expect(screen.getByText('Ada')).toBeTruthy();
+  rerender(<JsonView value={value} keyName="root" />);
+  expect(screen.getByText('root')).toBeTruthy();
+  expect(screen.queryByText('Ada')).toBeNull();
+});
+
+it('skips initial expansion for the hidden root and retains paths and circular references', () => {
+  const value: unknown[] = ['plain', { a: true }];
+  value.push(value);
+  const expand = jest.fn(() => true);
+  const { container } = render(<JsonView value={value} hideRoot shouldExpandNodeInitially={expand} />);
+  expect(container.textContent).toContain('plain');
+  expect(container.textContent).toContain('[Circular]');
+  expect(Array.from(container.querySelectorAll('.w-rjv-object-key'), (key) => key.textContent)).toEqual(['a']);
+  expect(expand).toHaveBeenCalledWith(true, expect.objectContaining({ keys: [1], parentValue: value, level: 1 }));
+  expect(expand).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ keys: [] }));
+});
+
 it('collapses nodes past a numeric depth and notifies onExpand', () => {
   const onExpand = jest.fn();
   const { container } = render(

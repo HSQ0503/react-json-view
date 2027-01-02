@@ -10,6 +10,7 @@ export type BlockTagType = keyof JSX.IntrinsicElements;
 
 export interface InitialState<T extends object> {
   value?: object;
+  hideRoot?: JsonViewProps<T>['hideRoot'];
   onExpand?: JsonViewProps<object>['onExpand'];
   onCopied?: JsonViewProps<object>['onCopied'];
   beforeCopy?: JsonViewProps<T>['beforeCopy'];

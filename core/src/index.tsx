@@ -47,12 +47,16 @@ export type ShouldExpandNodeInitially<T extends object> = (
   props: { keyName?: string | number; value?: T; parentValue?: T; keys: (number | string)[]; level: number },
 ) => boolean;
 
-export interface JsonViewProps<T extends object>
-  extends React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {
+export interface JsonViewProps<T extends object> extends React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLDivElement>,
+  HTMLDivElement
+> {
   /** This property contains your input JSON */
   value?: T;
   /** Define the root node name. @default undefined */
   keyName?: string | number;
+  /** Show the root's entries directly, without the outer node or its array indexes. @default false */
+  hideRoot?: boolean;
   /** Whether sort keys through `String.prototype.localeCompare()` @default false */
   objectSortKeys?: boolean | ((keyA: string, keyB: string, valueA: T, valueB: T) => number);
   /** Set the indent-width for nested objects @default 15 */
@@ -135,6 +139,7 @@ const JsonView: JsonViewComponent = forwardRef<HTMLDivElement, JsonViewProps<obj
     style,
     value,
     children,
+    hideRoot = false,
     collapsed = false,
     shouldExpandNodeInitially,
     indentWidth = 15,
@@ -169,6 +174,7 @@ const JsonView: JsonViewComponent = forwardRef<HTMLDivElement, JsonViewProps<obj
     <Provider
       initialState={{
         value,
+        hideRoot,
         objectSortKeys,
         indentWidth,
         shouldExpandNodeInitially: collapsed === false ? shouldExpandNodeInitially : undefined,
