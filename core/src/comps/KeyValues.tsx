@@ -74,14 +74,19 @@ export const KeyValues = <T extends object>(props: KeyValuesProps<T>) => {
 
 KeyValues.displayName = 'JVR.KeyValues';
 
-interface KayNameProps<T extends object> extends Omit<KeyValuesProps<T>, 'level'> {}
+interface KayNameProps<T extends object> extends Omit<KeyValuesProps<T>, 'level'> {
+  children?: React.ReactNode;
+}
 export const KayName = <T extends object>(props: KayNameProps<T>) => {
-  const { keyName, parentValue, keys, value } = props;
+  const { keyName, parentValue, keys, value, children } = props;
   const { highlightUpdates, hideRoot } = useStore();
   const isNumber = typeof keyName === 'number';
   const highlightContainer = useRef<HTMLSpanElement>(null);
   useHighlight({ value, highlightUpdates, highlightContainer });
-  if (hideRoot && isNumber && keys?.length === 1) return null;
+  if (hideRoot && isNumber && keys?.length === 1) {
+    // When there is no visible index, highlight the value instead.
+    return children ? <span ref={highlightContainer}>{children}</span> : null;
+  }
   const compProps = { keyName, value, keys, parentValue };
   return (
     <Fragment>
@@ -91,6 +96,7 @@ export const KayName = <T extends object>(props: KayNameProps<T>) => {
         <Quote isNumber={isNumber} data-placement="right" {...compProps} />
       </span>
       <Colon {...compProps} />
+      {children}
     </Fragment>
   );
 };
@@ -153,8 +159,9 @@ export const KeyValuesItem = <T extends object>(props: KeyValuesItemProps<T>) =>
       parentValue={parentValue}
       {...reset}
     >
-      <KayName keyName={keyName} value={value as T} keys={keys} parentValue={parentValue} />
-      <Value keyName={keyName!} value={value} keys={keys} />
+      <KayName keyName={keyName} value={value as T} keys={keys} parentValue={parentValue}>
+        <Value keyName={keyName!} value={value} keys={keys} />
+      </KayName>
       <Copied keyName={keyName} value={value as T} keys={keys} parentValue={parentValue} expandKey={subkeyid} />
     </RowComp>
   );

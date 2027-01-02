@@ -136,6 +136,17 @@ it('counts depth from visible nodes and keeps object keys and nested array index
   expect(screen.queryByText('deep')).toBeNull();
 });
 
+it.each([true, false])('respects highlightUpdates=%s when the array index is hidden', (highlightUpdates) => {
+  const props = { hideRoot: true, displayDataTypes: false, highlightUpdates };
+  const { container, rerender } = render(<JsonView value={[1]} {...props} />);
+  const target = container.querySelector('.w-rjv-line')!.firstElementChild!;
+  const animate = jest.fn();
+  Object.defineProperty(target, 'animate', { value: animate });
+  rerender(<JsonView value={[2]} {...props} />);
+  expect(animate).toHaveBeenCalledTimes(highlightUpdates ? 1 : 0);
+  expect(target.textContent).toBe('2');
+});
+
 it('shows the entries of a previously collapsed root when hideRoot changes', () => {
   const value = { name: 'Ada' };
   const { container, rerender } = render(<JsonView value={value} keyName="root" />);
